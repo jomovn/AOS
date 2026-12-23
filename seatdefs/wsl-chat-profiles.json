@@ -1,0 +1,10 @@
+{
+  "_ghi_chu": "Ba ho so chat mau cho ghe trong may cong ty (A10, WP-18). App chi tao khi Owner bam nut. Ngay kiem dieu khoan va cong tac overage de trong: Owner tu kiem tren trang quan ly cua nha cung cap roi tu dien, Guard chan den luc do.",
+  "schema_version": 1,
+  "profiles": [
+    { "profile_id": "claude-wsl", "display_name": "Claude (chat trong máy công ty)", "provider": "anthropic", "enabled": true, "connection_type": "pty_cli", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat"], "builtin_tools": "readonly", "kill_switch": false, "args": ["--permission-mode", "plan"] },
+    { "profile_id": "codex-wsl", "display_name": "ChatGPT Codex (chat trong máy công ty)", "provider": "openai", "enabled": true, "connection_type": "pty_cli", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat"], "builtin_tools": "readonly", "kill_switch": false, "args": ["--sandbox", "read-only", "--ask-for-approval", "on-request"] },
+    { "profile_id": "gemini-wsl", "display_name": "Gemini (chat trong máy công ty)", "provider": "google", "enabled": true, "connection_type": "pty_cli", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat"], "builtin_tools": "readonly", "kill_switch": false, "args": ["--mode", "plan"] },
+    { "profile_id": "gemini-acp", "display_name": "Gemini khung chữ (chat trong máy công ty)", "provider": "google", "enabled": true, "connection_type": "acp", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat"], "builtin_tools": "readonly", "kill_switch": false, "args": ["acp"] }
+  ]
+}

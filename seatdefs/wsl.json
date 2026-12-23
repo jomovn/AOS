@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "_ghi_chu": "A10 (QD-09 muc 1): moi cong ty mot distro WSL2. Anh Ubuntu LTS phat hanh chinh thuc; app kiem SHA-256 truoc khi import, khong tu tai. Phien ban CLI ghim theo spike WP-16b 2026-12-11.",
+  "image": {
+    "file": "ubuntu-26.04.1-wsl-amd64.wsl",
+    "url": "https://releases.ubuntu.com/resolute/ubuntu-26.04.1-wsl-amd64.wsl",
+    "sha256": "48d56724b5c8e60f24893e83e73bbb58c60b3ca22fba3da977075420acd54104",
+    "sha256sums": "https://releases.ubuntu.com/resolute/SHA256SUMS"
+  },
+  "distro_prefix": "orch-",
+  "seat_user": "seat",
+  "managed_user_prefix": "ao-a-",
+  "managed_uid_min": 1001,
+  "managed_home_root": "/home",
+  "reserved_users": [
+    "root",
+    "seat",
+    "wotest"
+  ],
+  "apt_packages": [
+    "bubblewrap",
+    "socat",
+    "curl",
+    "ca-certificates"
+  ],
+  "clis": {
+    "anthropic": {
+      "bin": "claude",
+      "pinned": "2.1.345",
+      "install": "https://claude.ai/install.sh",
+      "source": "https://code.claude.com/docs/en/setup",
+      "_cap_nhat_ghi_chu": "Tat tu cap nhat (DISABLE_AUTOUPDATER qua --settings env): 2026-12-12 ghe tu nang 2.1.345 -> 2.1.346 khi chay tuong tac, lech ban ghim.",
+      "sandbox_args": [
+        "--settings",
+        "{\"sandbox\":{\"enabled\":true},\"env\":{\"DISABLE_AUTOUPDATER\":\"1\"}}"
+      ],
+      "net_allow": [
+        ".anthropic.com",
+        ".claude.ai",
+        ".claude.com"
+      ]
+    },
+    "openai": {
+      "bin": "codex",
+      "pinned": "0.177.1",
+      "install": "https://chatgpt.com/codex/install.sh",
+      "source": "https://learn.chatgpt.com/docs/codex/cli",
+      "sandbox_args": [],
+      "_sandbox_ghi_chu": "Sandbox Codex do mode pin --sandbox (read-only|workspace-write) trong tham so ho so, Guard kiem dung mot lan.",
+      "net_allow": [
+        ".openai.com",
+        ".chatgpt.com"
+      ]
+    },
+    "google": {
+      "bin": "agy",
+      "pinned": "1.5.31",
+      "install": "https://antigravity.google/cli/install.sh",
+      "source": "https://antigravity.google/docs",
+      "sandbox_args": [
+        "--sandbox"
+      ],
+      "_pin_ghi_chu": "Trinh cai chinh thuc chi cai ban moi nhat; agy tu len ban 1.5.31 ngay 2026-12-15 (truoc do 1.5.29). App kiem phien ban sau khi cai.",
+      "net_allow": [
+        ".googleapis.com",
+        ".google.com",
+        ".antigravity.google"
+      ]
+    }
+  },
+  "workdir_root": "/home/seat/work",
+  "_net_allow_ghi_chu": "V1.2-B: ten mien ghe duoc ra ngoai (qua proxy cua phien, chi cong 443). '.a.b' gom a.b va moi ten con. Ten bi chan ghi vao nhat ky 'Proxy ghe ... chan ...'."
+}

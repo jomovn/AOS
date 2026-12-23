@@ -1,0 +1,11 @@
+{
+  "_ghi_chu": "Bon ho so khoi tao (WP-08, REPORT D-10). Chi phan di dong. Owner tu dien command/args (rieng may) va ngay kiem dieu khoan/overage; truoc do Guard khong cho mo.",
+  "schema_version": 1,
+  "kind": "orchestra-profiles-portable",
+  "profiles": [
+    { "profile_id": "claude-code", "display_name": "Claude Code (ứng dụng gốc)", "provider": "anthropic", "enabled": true, "connection_type": "external_app", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat", "lead_writer", "auditor"], "builtin_tools": "readonly", "kill_switch": false },
+    { "profile_id": "codex", "display_name": "Codex (ứng dụng gốc)", "provider": "openai", "enabled": true, "connection_type": "external_app", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat", "auditor"], "builtin_tools": "readonly", "kill_switch": false },
+    { "profile_id": "gemini", "display_name": "Gemini / Antigravity (ứng dụng gốc)", "provider": "google", "enabled": true, "connection_type": "external_app", "auth_mode": "native_login", "contract_tier": "consumer", "allowed_data_classes": ["INTERNAL_SANITIZED"], "roles": ["a00_seat", "auditor"], "builtin_tools": "readonly", "kill_switch": false },
+    { "profile_id": "local-model", "display_name": "Model trên máy (Ollama hoặc tương thích OpenAI)", "provider": "local", "enabled": true, "connection_type": "local_openai_compatible", "auth_mode": "none", "contract_tier": "local", "allowed_data_classes": ["RESTRICTED", "BUSINESS_CONFIDENTIAL", "INTERNAL_SANITIZED"], "roles": ["a00_seat"], "builtin_tools": "disabled", "kill_switch": false }
+  ]
+}

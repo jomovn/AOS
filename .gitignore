@@ -1,0 +1,13 @@
+.env
+.env.*
+*.local.json
+node_modules/
+# Node 26.15.0 lâu dài của repo (không commit; cách lấy lại: docs/TOOLS.md)
+tools/
+data/
+dist/
+*.log
+# Log spike WP-04 là bằng chứng: được commit
+!docs/evidence/**/*.log
+.tmp/
+spikes-wsl/

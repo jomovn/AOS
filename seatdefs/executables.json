@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "_ghi_chu": "R2-02 (G1 vong sua 2): ten file chuong trinh chinh thuc theo provider. Chi la dieu kien can: Owner van phai xac nhan tung file (duong dan thuc + SHA-256) tren man hinh Ket noi; doi file thi phai xac nhan lai.",
+  "providers": {
+    "anthropic": { "names": ["claude.exe"], "source": "https://code.claude.com/docs (Claude Code, ban cai Windows: claude.exe)" },
+    "openai": { "names": ["codex.exe"], "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli (Codex CLI: codex)" },
+    "google": { "names": ["agy.exe"], "source": "https://antigravity.google/docs/cli/reference/ (Antigravity CLI: agy)" }
+  }
+}

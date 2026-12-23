@@ -1,0 +1,2 @@
+# Giữ nguyên byte mọi file (không đổi LF/CRLF) để SHA-256 tài liệu nguồn ổn định.
+* -text

@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Orchestra</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="theme-init.js"></script>
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<aside id="rail" class="sidebar" aria-label="Dự án và cài đặt">
+  <div class="brand"><strong>AI Orchestra</strong><span>V1.28.1</span><button type="button" class="drawer-close" aria-label="Đóng khung trái">✕</button></div>
+  <button type="button" id="dash-new-wo" class="new-wo">＋ Giao việc mới (WO)</button>
+  <input id="search" type="search" placeholder="Tìm WO, dự án" aria-label="Tìm WO, dự án" autocomplete="off">
+  <div id="search-results" role="status" hidden></div>
+  <div id="rail-browse">
+    <nav aria-label="Điều hướng">
+      <button type="button" data-view="wo" class="tab">Tất cả WO</button>
+    </nav>
+    <section class="projects" aria-labelledby="dash-project-label">
+      <h2 id="dash-project-label" class="projects-heading"><button type="button" id="dash-all-projects" class="projects-title-btn" aria-pressed="true">Tất cả dự án</button></h2>
+      <div id="dash-projects"></div>
+      <button type="button" id="dash-add-project" class="project-button">＋ Thêm dự án</button>
+    </section>
+  </div>
+  <div class="rail-foot">
+    <section id="rail-quotas" class="rail-quotas" aria-label="Hạn mức">
+      <div class="rail-quotas-head">
+        <a id="rail-quotas-open" class="rail-quotas-link" href="#view=overview" data-view="overview">Mở trang Hạn mức</a>
+      </div>
+      <div id="rail-quotas-list" class="rail-quotas-list"></div>
+    </section>
+    <div id="settings-menu" role="menu" aria-labelledby="menu-button" hidden>
+      <span class="menu-group" role="presentation">Máy</span>
+      <button type="button" role="menuitem" tabindex="-1" data-view="connections">Máy và đăng nhập</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="cockpit">Ghế chat trực tiếp</button>
+      <span class="menu-group" role="presentation">Mức sử dụng</span>
+      <button type="button" role="menuitem" tabindex="-1" data-view="history">Lịch sử chạy</button>
+      <span class="menu-group" role="presentation">Cấu hình</span>
+      <button type="button" role="menuitem" tabindex="-1" data-view="settings">Cài đặt chung</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="laws">Luật của dự án</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="agents">Agent và vai trò</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="models">Model và chế độ</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="plugins">Plugin</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="rules">Rule cho AI</button>
+      <span class="menu-group" role="presentation">Trợ giúp</span>
+      <button type="button" role="menuitem" tabindex="-1" data-view="help">Hướng dẫn</button>
+      <button type="button" role="menuitem" tabindex="-1" data-view="status">Trạng thái</button>
+      <button type="button" role="menuitem" tabindex="-1" id="menu-shortcuts">Phím tắt</button>
+      <button type="button" role="menuitem" tabindex="-1" id="quit-app" class="quit" title="Dừng mọi ghế đang chạy rồi tắt hẳn app (cả phần chạy ngầm)">Thoát app</button>
+    </div>
+    <button type="button" id="menu-button" aria-haspopup="menu" aria-expanded="false" aria-controls="settings-menu">Cài đặt và máy</button>
+  </div>
+</aside>
+<main id="main">
+  <header class="page-heading">
+    <button type="button" id="rail-toggle" aria-expanded="false" aria-controls="rail" aria-label="Mở khung dự án và cài đặt">☰</button>
+    <h1 id="page-title" tabindex="-1">Trò chuyện</h1>
+    <span id="dash-project-context" class="note" hidden></span>
+    <span id="mode" class="badge" title="Chạy riêng trên máy này, không nối hệ thống bên ngoài">Chạy trên máy này</span>
+    <span class="heading-actions">
+      <button type="button" id="back-home" data-view="home" hidden>Về dự án</button>
+      <button type="button" id="flow-toggle" aria-expanded="false" aria-controls="flow">Luồng</button>
+    </span>
+  </header>
+  <section id="alerts" aria-label="Việc khẩn" role="status" hidden></section>
+  <section id="auto-live-bar" class="auto-live-bar" aria-label="Đang chạy cả loạt" role="status" hidden></section>
+  <div id="error" class="error-box" role="alert" hidden></div>
+  <div id="dash-overview-message" class="note" role="status" hidden></div>
+  <section id="view-home" aria-label="Dự án">
+    <div id="chat-choose" class="panel empty">
+      <p id="chat-choose-text" role="status">Đang tải danh sách dự án…</p>
+      <div id="chat-projects" class="toolbar home-actions"></div>
+      <div id="projects-summary" hidden></div>
+    </div>
+    <div id="home-tabs" class="side-tabs home-tabs" role="tablist" aria-label="Khung dự án" hidden>
+      <button type="button" role="tab" id="tab-overview" aria-controls="project-overview" aria-selected="true">Tổng quan</button>
+      <button type="button" role="tab" id="tab-plan" aria-controls="project-plan" aria-selected="false" tabindex="-1">Kế hoạch</button>
+      <button type="button" role="tab" id="tab-release" aria-controls="project-release" aria-selected="false" tabindex="-1">Phát hành</button>
+      <button type="button" role="tab" id="tab-chat" aria-controls="chat-panel" aria-selected="false" tabindex="-1">Trò chuyện</button>
+    </div>
+    <section id="mandate-bar" class="panel mandate-bar" aria-label="Tự chạy hết" hidden></section>
+    <section id="project-overview" class="project-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1" hidden></section>
+    <section id="project-plan" class="project-overview project-plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="-1" hidden></section>
+    <section id="project-release" class="project-overview" role="tabpanel" aria-labelledby="tab-release" tabindex="-1" hidden></section>
+    <div id="chat-panel" role="tabpanel" aria-labelledby="tab-chat" hidden>
+    <div id="chat" hidden>
+      <div class="chat-head">
+        <h2 id="chat-title"></h2>
+        <label>Trưởng dự án <select id="chat-provider"></select></label>
+        <button type="button" id="chat-reset">Bắt đầu lại</button>
+        <button type="button" id="chat-auto-open" class="primary" hidden>Chạy cả loạt</button>
+      </div>
+      <div id="chat-empty" class="panel empty" hidden>
+        <p>Nói việc bạn muốn làm. Trưởng dự án đọc mã, hỏi lại chỗ chưa rõ, rồi soạn WO.</p>
+        <p class="note">Trưởng dự án chỉ đọc và đề xuất. Không có gì chạy cho tới khi bạn bấm Chạy.</p>
+      </div>
+      <div id="chat-log" role="log" aria-label="Cuộc trò chuyện"></div>
+      <div id="chat-turn" class="chat-turn" hidden>
+        <p><strong id="chat-stage" role="status"></strong> <span id="chat-time" class="note"></span></p>
+        <ul id="chat-activity" class="flow-activity"></ul>
+      </div>
+      <section id="chat-kept" hidden>
+        <label>Phần bạn đang sửa ở đề xuất cũ. Cuộc trò chuyện đã bắt đầu lại nên đề xuất đó không còn; chép lại nếu cần:
+          <textarea id="chat-kept-text" rows="6" readonly></textarea></label>
+        <button id="chat-kept-close" type="button">Bỏ phần này</button>
+      </section>
+      <section id="chat-ready" aria-labelledby="chat-ready-title" hidden>
+        <h3 id="chat-ready-title">Chờ bạn duyệt</h3>
+        <div id="chat-ready-list"></div>
+      </section>
+      <form id="chat-form" class="chat-form">
+        <p id="chat-offline" class="warn" role="status" hidden></p>
+        <p id="chat-busy" class="warn" role="status" hidden></p>
+        <div id="chat-error" class="error" role="alert" hidden></div>
+        <textarea id="chat-input" rows="3" maxlength="4000" aria-label="Tin gửi Trưởng dự án" aria-describedby="chat-note" placeholder="Nhắn cho Trưởng dự án"></textarea>
+        <div class="chat-actions">
+          <p id="chat-note" class="note">Chỉ gửi dữ liệu nội bộ đã làm sạch: không tên khách, số điện thoại, giá vốn, mật khẩu. Tắt app thì cuộc trò chuyện mất.</p>
+          <button type="submit" id="chat-send" class="primary">Gửi</button>
+          <button type="button" id="chat-stop" hidden>Dừng</button>
+        </div>
+      </form>
+    </div>
+    </div>
+  </section>
+  <section id="view-wo" hidden>
+    <div id="dash-wo-quota-warn" class="warn-box quota-role-warn" role="status" hidden></div>
+    <p id="dash-wo-loading" class="info-box wo-loading" role="status" hidden>Đang tải danh sách WO…</p>
+    <section id="dash-auto-bar" class="panel auto-panel" aria-label="Chạy cả loạt" hidden></section>
+    <div id="dash-board" class="wo-board"></div>
+    <section id="dash-wo-detail" class="panel" aria-label="Chi tiết WO" hidden></section>
+    <details id="dash-closed" class="panel" hidden>
+      <summary>WO đã đóng</summary>
+      <div id="dash-closed-list" class="wo-board"></div>
+    </details>
+  </section>
+  <section id="view-overview" hidden>
+    <div id="dash-kpis" class="dashboard-kpis"></div>
+    <section id="limits" class="panel" aria-labelledby="limits-title">
+      <div class="flow-head">
+        <h2 id="limits-title">Hạn mức sử dụng</h2>
+        <button type="button" id="limits-read" class="small" hidden>Đọc lại</button>
+      </div>
+      <div id="dash-quotas"></div>
+    </section>
+  </section>
+  <div id="settings-shell" class="settings-shell" hidden>
+    <div class="settings-nav-wrap">
+      <label class="settings-select-wrap" for="settings-select">
+        <span class="note">Mục cài đặt</span>
+        <select id="settings-select" aria-label="Chọn mục cài đặt">
+          <optgroup label="Máy">
+            <option value="connections">Máy và đăng nhập</option>
+            <option value="cockpit">Ghế chat trực tiếp</option>
+          </optgroup>
+          <optgroup label="Mức sử dụng">
+            <option value="history">Lịch sử chạy</option>
+          </optgroup>
+          <optgroup label="Cấu hình">
+            <option value="settings">Cài đặt chung</option>
+            <option value="laws">Luật của dự án</option>
+            <option value="agents">Agent và vai trò</option>
+            <option value="models">Model và chế độ</option>
+            <option value="plugins">Plugin</option>
+            <option value="rules">Rule cho AI</option>
+          </optgroup>
+          <optgroup label="Trợ giúp">
+            <option value="help">Hướng dẫn</option>
+            <option value="status">Trạng thái</option>
+          </optgroup>
+        </select>
+      </label>
+      <nav id="settings-nav" class="settings-nav" aria-label="Mục cài đặt">
+        <span class="settings-nav-group" role="presentation">Máy</span>
+        <ul class="settings-nav-list">
+          <li><a href="#view=connections" data-view="connections" data-settings-nav="connections">Máy và đăng nhập</a></li>
+          <li><a href="#view=cockpit" data-view="cockpit" data-settings-nav="cockpit">Ghế chat trực tiếp</a></li>
+        </ul>
+        <span class="settings-nav-group" role="presentation">Mức sử dụng</span>
+        <ul class="settings-nav-list">
+          <li><a href="#view=history" data-view="history" data-settings-nav="history">Lịch sử chạy</a></li>
+        </ul>
+        <span class="settings-nav-group" role="presentation">Cấu hình</span>
+        <ul class="settings-nav-list">
+          <li><a href="#view=settings" data-view="settings" data-settings-nav="settings">Cài đặt chung</a></li>
+          <li><a href="#view=laws" data-view="laws" data-settings-nav="laws">Luật của dự án</a></li>
+          <li><a href="#view=agents" data-view="agents" data-settings-nav="agents">Agent và vai trò</a></li>
+          <li><a href="#view=models" data-view="models" data-settings-nav="models">Model và chế độ</a></li>
+          <li><a href="#view=plugins" data-view="plugins" data-settings-nav="plugins">Plugin</a></li>
+          <li><a href="#view=rules" data-view="rules" data-settings-nav="rules">Rule cho AI</a></li>
+        </ul>
+        <span class="settings-nav-group" role="presentation">Trợ giúp</span>
+        <ul class="settings-nav-list">
+          <li><a href="#view=help" data-view="help" data-settings-nav="help">Hướng dẫn</a></li>
+          <li><a href="#view=status" data-view="status" data-settings-nav="status">Trạng thái</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div id="settings-content" class="settings-content">
+      <section id="view-laws" class="panel" aria-label="Luật của dự án" hidden>
+        <div id="dash-laws"></div>
+      </section>
+      <section id="view-agents" aria-label="Agent và vai trò" hidden>
+        <div id="dash-roles" class="panel"></div>
+        <div id="dash-project-accounts" class="panel" hidden></div>
+        <section class="panel agent-map" aria-labelledby="agent-map-title">
+          <h2 id="agent-map-title">Trạng thái agent</h2>
+          <div id="dash-agents-map"></div>
+        </section>
+      </section>
+      <section id="view-models" class="panel" aria-label="Model và chế độ" hidden>
+        <div id="dash-models"></div>
+      </section>
+      <section id="view-settings" class="panel" aria-label="Cài đặt chung" hidden>
+        <div id="dash-settings"></div>
+        <section class="notify-settings" aria-labelledby="upgrade-history-title">
+          <h2 id="upgrade-history-title">Lịch sử nâng cấp</h2>
+          <div id="upgrade-history" aria-live="polite"></div>
+          <p class="note">Muốn quay lại bản cũ: thoát AO, rồi chép tệp chương trình và dữ liệu từ thư mục sao lưu về chỗ cũ.</p>
+        </section>
+      </section>
+      <section id="view-plugins" class="panel" aria-label="Plugin" hidden>
+        <div id="dash-plugins"></div>
+      </section>
+      <section id="view-history" class="panel" aria-label="Lịch sử chạy" hidden>
+        <p class="note">Gồm cả lúc bạn vắng.</p>
+        <div id="dash-history"></div>
+      </section>
+      <section id="view-rules" aria-label="Rule cho AI" hidden>
+        <div id="dash-rules" class="dash-rules"></div>
+      </section>
+      <section id="view-connections" hidden>
+        <div id="wsl-panel" class="panel"></div>
+        <div id="api-review-panel" class="panel" hidden></div>
+        <details id="advanced" class="panel advanced">
+          <summary>Nâng cao: hồ sơ, ứng dụng gốc trên Windows, nhập/xuất</summary>
+          <p class="note">Phần này dành cho chỉnh sửa kỹ thuật. Dùng hằng ngày chỉ cần khung "Máy công ty" ở trên.</p>
+          <div class="toolbar">
+            <button type="button" id="new-profile">Thêm hồ sơ</button>
+            <button type="button" id="export">Xuất hồ sơ ra tệp</button>
+            <label class="file">Nhập hồ sơ từ tệp <input type="file" id="import" accept=".json,application/json"></label>
+            <button type="button" id="kill-all" class="danger">Dừng khẩn tất cả</button>
+          </div>
+          <div class="table-wrap">
+            <table id="profiles">
+              <thead><tr><th>Hồ sơ</th><th>Kiểu</th><th>Mức dữ liệu</th><th>Kiểm tra an toàn</th><th>Chương trình</th><th>Dừng khẩn</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <form id="editor" hidden>
+            <h2 id="editor-title">Hồ sơ</h2>
+            <div id="fields"></div>
+            <ul id="form-errors" class="error"></ul>
+            <div class="toolbar">
+              <button type="submit" class="primary">Lưu</button>
+              <button type="button" id="cancel">Đóng</button>
+              <button type="button" id="delete" class="danger">Xóa hồ sơ</button>
+            </div>
+          </form>
+        </details>
+      </section>
+      <section id="view-status" hidden></section>
+      <section id="view-cockpit" hidden></section>
+      <section id="view-help" class="panel" aria-label="Hướng dẫn" hidden>
+        <h2>Dùng hằng ngày</h2>
+        <ul>
+          <li>Giao việc: bấm "Giao việc mới", chọn dự án, ghi việc cần làm và tệp được sửa.</li>
+          <li>Theo dõi: khung Luồng bên phải. Mục "Chờ bạn" ghi rõ cần làm gì.</li>
+          <li>Xong việc: mở WO, xem phần sửa, bấm Merge rồi gõ lại mã WO.</li>
+          <li>Dải báo ở đầu màn hình: có việc phải xử lý trước khi chạy tiếp được. Bấm nút bên cạnh để tới chỗ sửa.</li>
+        </ul>
+        <h2>Đóng và thoát</h2>
+        <p>Đóng tab trình duyệt thì app vẫn chạy WO dưới khay hệ thống. Muốn dừng hẳn: chọn "Cài đặt và máy" → "Thoát app", hoặc bấm chuột phải biểu tượng AI Orchestra ở khay hệ thống rồi chọn "Thoát app".</p>
+        <h2>Phím tắt</h2>
+        <p><button type="button" id="help-shortcuts">Xem phím tắt</button></p>
+      </section>
+    </div>
+  </div>
+  <dialog id="dash-new-dialog" aria-labelledby="dash-new-title">
+    <form id="dash-new-form">
+      <h2 id="dash-new-title">Giao việc mới (WO)</h2>
+      <fieldset id="dash-new-fields" class="wo-fields">
+        <legend>Thông tin WO</legend>
+        <label>Mã WO <input name="wo_id" type="text" pattern="[a-z0-9][a-z0-9\-]{0,40}" placeholder="a14-g" required></label>
+        <label>Dự án <input name="project" type="text" list="dash-project-options" pattern="[a-z0-9][a-z0-9._\-]{0,63}" required></label>
+        <datalist id="dash-project-options"></datalist>
+        <label>Máy <select name="distro" required></select></label>
+        <label>Mức an toàn <select name="tier"><option value="green">Thường (Green)</option><option value="yellow">Cẩn thận (Yellow)</option></select></label>
+        <label>Loại việc <select name="kind"><option value="small">Sửa nhỏ: chữ, CSS</option><option value="normal" selected>Tính năng, giao diện, test</option><option value="hard">Refactor, gỡ lỗi khó</option><option value="design">Kiến trúc, rà trước khi dùng thật</option></select></label>
+        <label class="wo-wide">Tiêu đề <input name="title" type="text" required></label>
+        <label class="wo-wide">Nội dung <textarea name="task" rows="5" required></textarea></label>
+        <label class="wo-wide">Tệp được sửa (mỗi dòng một mẫu) <textarea name="allow" rows="3" placeholder="src/**" required></textarea></label>
+      </fieldset>
+      <div id="dash-new-quota-warn" class="warn-box quota-role-warn" role="status" hidden></div>
+      <div id="dash-create-error" class="error" role="alert"></div>
+      <div class="toolbar">
+        <button id="dash-create-submit" class="primary" type="submit">Giao và chạy</button>
+        <button id="dash-create-cancel" type="button">Đóng</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dash-project-dialog" aria-labelledby="dash-project-title">
+    <form id="dash-project-form">
+      <h2 id="dash-project-title">Thêm dự án</h2>
+      <fieldset class="wo-fields">
+        <legend>Thông tin dự án</legend>
+        <label>Máy <select name="distro" required></select></label>
+        <label>Tên <input name="name" type="text" pattern="[a-z0-9][a-z0-9._\-]{0,63}" maxlength="64" required></label>
+        <label>Mức dữ liệu <select name="data_class" required>
+          <option value="PUBLIC">Công khai</option>
+          <option value="INTERNAL_SANITIZED">Nội bộ đã làm sạch</option>
+          <option value="BUSINESS_CONFIDENTIAL">Dữ liệu kinh doanh (chưa hãng AI nào được nhận cho tới khi bạn chọn)</option>
+        </select></label>
+      </fieldset>
+      <p id="dash-project-error" class="error" role="alert"></p>
+      <div class="toolbar">
+        <button id="dash-project-submit" class="primary" type="submit">Thêm dự án</button>
+        <button id="dash-project-cancel" type="button">Đóng</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dash-return-dialog" aria-labelledby="dash-return-title" aria-describedby="dash-return-note">
+    <form id="dash-return-form">
+      <h2 id="dash-return-title">Trả lại WO</h2>
+      <p id="dash-return-note" class="note">AI viết sửa tiếp trên bản đang có theo góp ý của bạn, rồi AO chạy test và giao rà lại. Mỗi WO trả lại được tối đa 3 lần.</p>
+      <p id="dash-return-stale" class="warn" role="alert" hidden>Góp ý dưới đây bạn gõ khi xem bản trước. WO đã có bản mới: xem lại phần sửa rồi hãy gửi.</p>
+      <label class="return-text">Góp ý <textarea id="dash-return-text" rows="6" maxlength="4000" required></textarea></label>
+      <div class="toolbar">
+        <button id="dash-return-submit" class="primary" type="submit">Trả lại và chạy</button>
+        <button id="dash-return-cancel" type="button">Hủy</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dash-git-trust-dialog" aria-labelledby="dash-git-trust-title" aria-describedby="dash-git-trust-note">
+    <form id="dash-git-trust-form">
+      <h2 id="dash-git-trust-title">Xác nhận cấu hình Git</h2>
+      <p id="dash-git-trust-note" class="note">AO chỉ chạy Git khi cấu hình này đúng bản bạn đã xem. Nếu bạn không tự sửa các tệp dưới đây, đừng xác nhận.</p>
+      <div class="git-trust-meta">
+        <div><span class="note">Dự án: </span><strong id="dash-git-trust-project"></strong></div>
+        <div><span class="note">Máy: </span><strong id="dash-git-trust-distro"></strong></div>
+      </div>
+      <h3 id="dash-git-trust-files-label">Tệp đã đổi</h3>
+      <ul id="dash-git-trust-files" class="git-trust-files" aria-labelledby="dash-git-trust-files-label"></ul>
+      <label class="git-trust-confirm" for="dash-git-trust-confirm">Gõ đúng tên dự án để xác nhận
+        <input id="dash-git-trust-confirm" name="confirm" type="text" autocomplete="off" required>
+      </label>
+      <p id="dash-git-trust-error" class="error" role="alert"></p>
+      <div class="toolbar">
+        <button id="dash-git-trust-submit" class="primary" type="submit" disabled>Xác nhận</button>
+        <button id="dash-git-trust-cancel" type="button">Hủy</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="dash-auto-dialog" aria-labelledby="dash-auto-title">
+    <form id="dash-auto-form">
+      <h2 id="dash-auto-title">Chạy cả loạt</h2>
+      <div id="dash-auto-body"></div>
+      <div id="dash-auto-error" class="error" role="alert" hidden></div>
+      <div class="toolbar auto-actions">
+        <button id="dash-auto-submit" class="primary" type="submit">Bắt đầu chạy cả loạt</button>
+        <button id="dash-auto-cancel" type="button">Đóng</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="account-attest-dialog" aria-labelledby="account-attest-title" aria-describedby="account-attest-note">
+    <form id="account-attest-form">
+      <h2 id="account-attest-title">Xác nhận $0 cho tài khoản</h2>
+      <p id="account-attest-note" class="note">Làm đủ các bước dưới đây để chắc chắn tài khoản không phát sinh chi phí trả thêm trước khi bật dùng trong AO.</p>
+      <ol id="account-attest-steps" class="attest-steps"></ol>
+      <label class="attest-check-row" for="account-attest-check">
+        <input id="account-attest-check" type="checkbox">
+        <span id="account-attest-check-label"></span>
+      </label>
+      <div class="toolbar">
+        <button id="account-attest-submit" class="primary" type="submit" disabled>Xác nhận</button>
+        <button id="account-attest-cancel" type="button">Hủy</button>
+      </div>
+    </form>
+  </dialog>
+</main>
+<aside id="flow" class="flow" aria-label="Luồng và ngữ cảnh">
+  <div class="flow-head">
+    <div class="side-tabs" role="tablist" aria-label="Khung phải">
+      <button type="button" role="tab" id="tab-flow" aria-controls="flow-pane" aria-selected="true">Luồng</button>
+      <button type="button" role="tab" id="tab-context" aria-controls="context-pane" aria-selected="false" tabindex="-1">Ngữ cảnh</button>
+      <button type="button" role="tab" id="tab-work" aria-controls="work-pane" aria-selected="false" tabindex="-1">Việc</button>
+    </div>
+    <button type="button" class="drawer-close" aria-label="Đóng khung phải">✕</button>
+  </div>
+  <div id="flow-pane" role="tabpanel" aria-labelledby="tab-flow">
+    <div id="flow-list"></div>
+  </div>
+  <div id="context-pane" role="tabpanel" aria-labelledby="tab-context" hidden>
+    <section aria-labelledby="context-wo-title">
+      <h3 id="context-wo-title">Việc đang xem</h3>
+      <select id="context-wo" aria-labelledby="context-wo-title"></select>
+      <p id="context-error" class="error" role="alert" hidden></p>
+      <div id="context-body"></div>
+    </section>
+    <section id="notes" aria-labelledby="notes-title">
+      <div class="flow-head"><h3 id="notes-title">Ghi chú dự án</h3><button type="button" id="notes-open">Mở thư mục</button></div>
+      <p class="note">Trưởng dự án đọc đoạn khớp câu hỏi của bạn. Không ghi dữ liệu khách hàng hay mật khẩu. Sửa hoặc xóa thì mở thư mục, dùng Obsidian hay Notepad đều được.</p>
+      <input type="search" id="notes-search" placeholder="Tìm trong ghi chú" aria-label="Tìm trong ghi chú" autocomplete="off">
+      <p id="notes-message" class="note" role="status"></p>
+      <div id="notes-list"></div>
+      <details id="notes-new">
+        <summary>Thêm ghi chú</summary>
+        <form id="notes-form">
+          <label><span>Tên</span><input type="text" id="notes-name" maxlength="120" required></label>
+          <label><span>Nội dung</span><textarea id="notes-text" rows="5" maxlength="16000" required></textarea></label>
+          <button type="submit" id="notes-save">Lưu ghi chú</button>
+        </form>
+      </details>
+    </section>
+  </div>
+  <div id="work-pane" role="tabpanel" aria-labelledby="tab-work" hidden>
+    <div class="work-pane-head">
+      <button type="button" id="work-pane-close" class="small">✕ Đóng việc</button>
+      <a id="work-pane-page" class="wo-page-link" href="#view=wo" hidden>Mở trang WO</a>
+    </div>
+    <div id="work-pane-body">
+      <p class="note">Chọn một WO từ cuộc trò chuyện hoặc cột trái để xem chi tiết.</p>
+    </div>
+  </div>
+</aside>
+<div id="scrim" hidden></div>
+<dialog id="cmd-dialog" class="cmd-dialog" aria-labelledby="cmd-title">
+  <div class="cmd-box">
+    <div class="cmd-head">
+      <h2 id="cmd-title">Bảng lệnh</h2>
+      <button type="button" id="cmd-close" class="small" aria-label="Đóng bảng lệnh">✕</button>
+    </div>
+    <input id="cmd-input" type="search" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" aria-label="Tìm lệnh, màn hình, dự án, WO" placeholder="Tìm lệnh, màn hình, dự án, WO…" autocomplete="off">
+    <div id="cmd-list" class="cmd-list" role="listbox" aria-label="Kết quả bảng lệnh"></div>
+  </div>
+</dialog>
+<dialog id="keys-dialog" class="keys-dialog" aria-labelledby="keys-title">
+  <div class="keys-box">
+    <div class="cmd-head">
+      <h2 id="keys-title">Phím tắt</h2>
+      <button type="button" id="keys-close" class="small" aria-label="Đóng bảng phím tắt">✕</button>
+    </div>
+    <div id="keys-list"></div>
+  </div>
+</dialog>
+<div id="toasts" class="toasts" aria-live="polite" aria-relevant="additions" aria-label="Thông báo"></div>
+</body>
+</html>

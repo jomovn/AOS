@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "kind": "orchestra-api-pricing",
+  "_ghi_chu": "A21: gia va chinh sach du lieu cua OpenAI da doi chieu trang chinh thuc 2026-12-17 (docs/evidence/A21/GIA_API.md). Can tren: moi token it nhat 1 byte UTF-8, cong 512 token khung. Anthropic da doi chieu trang chinh thuc 2026-12-18 (c115).",
+  "chua_kiem": false,
+  "updated_at": "2026-12-17",
+  "valid_until": "2027-01-16",
+  "max_valid_days": 30,
+  "warn_days": 7,
+  "providers": {
+    "openai": {
+      "chua_kiem": false,
+      "data_policy_verified": true,
+      "regional_surcharge_multiplier": 1.1,
+      "source": "https://developers.openai.com/api/docs/pricing",
+      "token_upper_bound": {
+        "tokens_per_utf8_byte": 1,
+        "framing_tokens": 512,
+        "chua_kiem": false
+      },
+      "credit_exhausted_codes": [
+        "credit_balance_exhausted"
+      ],
+      "models": {
+        "gpt-6.2-sol": {
+          "chua_kiem": false,
+          "input_per_1m_usd": 2,
+          "output_per_1m_usd": 10,
+          "cached_input_per_1m_usd": 0.1,
+          "cache_write_per_1m_usd": 2.5,
+          "cache_write_extended_per_1m_usd": 5,
+          "reasoning_per_1m_usd": null,
+          "reasoning_included_in_output": true,
+          "max_output_tokens_cap": null,
+          "long_context": {
+            "input_tokens_gt": 272000,
+            "applies_to_full_request": true,
+            "input_per_1m_usd": 4,
+            "output_per_1m_usd": 15,
+            "cached_input_per_1m_usd": 0.2,
+            "cache_write_per_1m_usd": 5,
+            "cache_write_extended_per_1m_usd": 10,
+            "reasoning_per_1m_usd": null
+          },
+          "source": "https://developers.openai.com/api/docs/pricing"
+        },
+        "gpt-6.3-astra": {
+          "chua_kiem": false,
+          "input_per_1m_usd": 8,
+          "output_per_1m_usd": 40,
+          "cached_input_per_1m_usd": 0.4,
+          "cache_write_per_1m_usd": 10,
+          "cache_write_extended_per_1m_usd": 20,
+          "reasoning_per_1m_usd": null,
+          "reasoning_included_in_output": true,
+          "max_output_tokens_cap": null,
+          "long_context": {
+            "input_tokens_gt": 272000,
+            "applies_to_full_request": true,
+            "input_per_1m_usd": 16,
+            "output_per_1m_usd": 60,
+            "cached_input_per_1m_usd": 0.8,
+            "cache_write_per_1m_usd": 20,
+            "cache_write_extended_per_1m_usd": 40,
+            "reasoning_per_1m_usd": null
+          },
+          "source": "https://developers.openai.com/api/docs/pricing"
+        }
+      }
+    },
+    "anthropic": {
+      "chua_kiem": false,
+      "data_policy_verified": true,
+      "regional_surcharge_multiplier": 1.1,
+      "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "token_upper_bound": {
+        "tokens_per_utf8_byte": 1,
+        "framing_tokens": 512,
+        "chua_kiem": false
+      },
+      "credit_exhausted_codes": [
+        "credit_balance_too_low"
+      ],
+      "models": {
+        "claude-sonnet-5-5": {
+          "chua_kiem": false,
+          "input_per_1m_usd": 2,
+          "output_per_1m_usd": 10,
+          "cache_write_per_1m_usd": 2.5,
+          "cache_write_extended_per_1m_usd": 4,
+          "cache_read_per_1m_usd": 0.1,
+          "reasoning_per_1m_usd": null,
+          "reasoning_included_in_output": true,
+          "max_output_tokens_cap": null,
+          "long_context": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+        },
+        "claude-opus-5-5": {
+          "chua_kiem": false,
+          "input_per_1m_usd": 4,
+          "output_per_1m_usd": 20,
+          "cache_write_per_1m_usd": 5,
+          "cache_write_extended_per_1m_usd": 8,
+          "cache_read_per_1m_usd": 0.2,
+          "reasoning_per_1m_usd": null,
+          "reasoning_included_in_output": true,
+          "max_output_tokens_cap": null,
+          "long_context": null,
+          "source": "https://platform.claude.com/docs/en/about-claude/pricing"
+        }
+      }
+    }
+  }
+}

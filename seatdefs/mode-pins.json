@@ -1,0 +1,79 @@
+{
+  "_ghi_chu": "Bang mode pin cho V-04 (WP-09; sua G1-02, G1-03). Moi provider co mot hoac nhieu nhom co (flags), moi nhom phai co DUNG MOT LAN truoc '--' voi gia tri thuoc 'allowed'. 'verified' = da doi chieu tai lieu chinh thuc hien hanh; khac true thi Guard chan. REPORT.md D-08, D-30.",
+  "schema_version": 2,
+  "deny_args": [
+    "--dangerously-skip-permissions",
+    "--allow-dangerously-skip-permissions",
+    "bypassPermissions",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "danger-full-access",
+    "--yolo",
+    "-y",
+    "--full-auto",
+    "yolo",
+    "--approve-for-me",
+    "--not-so-yolo",
+    "auto_edit"
+  ],
+  "pins": {
+    "anthropic": {
+      "flags": [
+        {
+          "names": [
+            "--permission-mode"
+          ],
+          "allowed": [
+            "plan",
+            "default",
+            "manual"
+          ]
+        }
+      ],
+      "verified": true,
+      "source": "https://code.claude.com/docs/en/cli-reference (doc 2026-12-11)"
+    },
+    "openai": {
+      "flags": [
+        {
+          "names": [
+            "--sandbox",
+            "-s"
+          ],
+          "allowed": [
+            "read-only",
+            "workspace-write"
+          ]
+        },
+        {
+          "names": [
+            "--ask-for-approval",
+            "-a"
+          ],
+          "allowed": [
+            "on-request"
+          ]
+        }
+      ],
+      "verified": true,
+      "source": "https://learn.chatgpt.com/docs/developer-commands?surface=cli (chuyen huong tu developers.openai.com/codex/cli/reference; doc 2026-12-11; bang Global flags)"
+    },
+    "google": {
+      "flags": [
+        {
+          "names": [
+            "--mode"
+          ],
+          "allowed": [
+            "plan"
+          ]
+        }
+      ],
+      "verified": true,
+      "source": "https://antigravity.google/docs/cli/reference/ (Antigravity CLI agy, doc 2026-12-11). Gemini CLI (--approval-mode) da duoc thay bang Antigravity CLI tu 2026-06-18 voi goi tieu dung (geminicli.com), nen khong nhan."
+    }
+  },
+  "no_cli_types": [
+    "local_openai_compatible",
+    "api_key"
+  ]
+}
